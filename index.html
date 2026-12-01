@@ -115,7 +115,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .exp-area .exp-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .exp-area h4{font-size:13.5px}
 
-/* ── 认款进度 ── */
+/* ── 回款进度 ── */
 .pay-track{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:8px}
 .pay-fill{height:100%;border-radius:99px;background:var(--green);transition:width .3s}
 .pay-fill.orange{background:var(--amber)}
@@ -261,7 +261,7 @@ const SEED_BATCHES = [
     invoices:[ { time:'2026-11-21 11:00', amount:150000, note:'首期开票' } ] },
 ];
 
-/* 认款申请单 / 开票申请单：销售提交 → 运营确认 */
+/* 回款申请单 / 开票申请单：销售提交 → 运营确认 */
 const SEED_PAYMENT_REQS = [
   { id:'pr1', time:'2026-11-21 11:20', batchId:'b6', amount:50750,  note:'尾款',     status:'待审批', opTime:'',              sales:'张三' },
   { id:'pr2', time:'2026-11-13 09:15', batchId:'b1', amount:200000, note:'首付款',   status:'已确认', opTime:'2026-11-13 09:40', sales:'张三' },
@@ -369,7 +369,7 @@ function render(){ renderTopbar(); renderSidebar(); renderView(); window.scrollT
 function renderSidebar(){
   let html = '';
   if (role === 'ops'){
-    html = navBtn('payManage','💴','认款管理') + navBtn('invoiceManage','🧾','发票管理') + navBtn('products','📦','产品管理');
+    html = navBtn('payManage','💴','回款管理') + navBtn('invoiceManage','🧾','发票管理') + navBtn('products','📦','产品管理');
   } else if (role === 'admin'){
     html = navBtn('batches','🧪','批次管理') + navBtn('staff','👥','员工管理');
   } else {
@@ -419,7 +419,7 @@ function viewCustomers(){
     '<input type="search" id="q" placeholder="搜索客户 / 单位 / 电话" style="width:250px" value="' + esc(q) + '" oninput="onCustSearch()">' +
     '<button class="btn btn-primary" onclick="modalNewCustomer()">＋ 创建客户</button></div>' +
     '<div class="card"><div class="table-wrap"><table>' +
-    '<thead><tr><th>客户</th><th>单位</th><th>签订合同数</th><th>运行分析任务</th><th>认款总额度</th><th>合同总额度</th><th>操作</th></tr></thead><tbody>' +
+    '<thead><tr><th>客户</th><th>单位</th><th>签订合同数</th><th>运行分析任务</th><th>回款总额度</th><th>合同总额度</th><th>操作</th></tr></thead><tbody>' +
     (list.map(c => {
       const st = custStats(c);
       return '<tr class="clickable" onclick="openCustomer(\'' + c.id + '\')">' +
@@ -445,7 +445,7 @@ function batchTableHtml(bs, emptyMsg, mode){
   const admin = mode === 'admin';
   const cols = director ? 9 : (admin ? 10 : 8);
   return '<div class="table-wrap"><table>' +
-    '<thead><tr><th>时间</th><th>批次单号</th><th>客户名称</th><th>项目数</th><th>样本数量</th><th>已经认款金额</th><th>总金额</th><th>当前状态</th>' +
+    '<thead><tr><th>时间</th><th>批次单号</th><th>客户名称</th><th>项目数</th><th>样本数量</th><th>已经回款金额</th><th>总金额</th><th>当前状态</th>' +
     (director ? '<th>操作</th>' : '') + (admin ? '<th>提交人</th><th>审批人</th>' : '') + '</tr></thead><tbody>' +
     batchRowsHtml(bs, emptyMsg, mode) +
     '</tbody></table></div>';
@@ -494,7 +494,7 @@ function viewCustomer(id){
       '<div style="flex:1;min-width:220px"><h2>' + esc(c.name) + '</h2><div class="hint">' + esc(c.org) + '</div></div>' +
       '<div class="stat"><div class="k">签订合同数</div><div class="v">' + st.n + ' 份</div></div>' +
       '<div class="stat"><div class="k">运行分析任务</div><div class="v">' + st.running + ' 个</div></div>' +
-      '<div class="stat"><div class="k">认款总额度</div><div class="v" style="color:var(--green)">' + money(st.paid) + '</div></div>' +
+      '<div class="stat"><div class="k">回款总额度</div><div class="v" style="color:var(--green)">' + money(st.paid) + '</div></div>' +
       '<div class="stat"><div class="k">合同总额度</div><div class="v" style="color:var(--primary)">' + money(st.ctotal) + '</div></div>' +
       '<button class="btn btn-primary" onclick="modalNewContract(\'' + c.id + '\')">＋ 新建合同</button>' +
     '</div></div>' +
@@ -698,15 +698,15 @@ function modalBatch(id){
     '<div class="sec-title">分析项目（' + items.length + ' 项）' + (editing ? ' · 编辑中' : '') + '</div>' +
     (editing ? addFormHtml('addBatchItem()') : '') +
     itemTableHtml(items, editing, 'removeBatchItem') +
-    '<div class="sec-title">认款进度' + (approved ? '' : ' <span class="hint">（审批通过后可申请认款）</span>') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">已认款 <b>' + money(t.paid) + '</b> / 总金额 ' + money(t.total) + '（' + pct + '%）' + (pendPay ? ' · ' + pendPay + ' 笔申请待运营确认' : '') + '</span>' +
+    '<div class="sec-title">回款进度' + (approved ? '' : ' <span class="hint">（审批通过后可申请回款）</span>') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">已回款 <b>' + money(t.paid) + '</b> / 总金额 ' + money(t.total) + '（' + pct + '%）' + (pendPay ? ' · ' + pendPay + ' 笔申请待运营确认' : '') + '</span>' +
     (approved ? '<button class="btn btn-sm btn-success" onclick="modalPayment(\'' + b.id + '\')">申请</button>' : '') + '</div>' +
     '<div class="pay-track"><div class="pay-fill" style="width:' + pct + '%"></div></div>' +
     ((b.payments && b.payments.length)
-      ? '<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>认款时间</th><th>金额</th><th>备注</th></tr></thead><tbody>' +
+      ? '<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>回款时间</th><th>金额</th><th>备注</th></tr></thead><tbody>' +
         b.payments.map(p => '<tr><td>' + p.time + '</td><td><b style="color:var(--green)">+' + money(p.amount) + '</b></td><td>' + esc(p.note || '—') + '</td></tr>').join('') +
         '</tbody></table></div>'
-      : '<div class="hint" style="margin-top:8px">暂无认款记录</div>') +
+      : '<div class="hint" style="margin-top:8px">暂无回款记录</div>') +
     '<div class="sec-title">发票额度' + (approved ? '' : ' <span class="hint">（审批通过后可申请开票）</span>') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">当前额度 <b>' + money(invUsed) + '</b> / 发票总额度 ' + money(invTotal) + '（' + ipct + '%）' + (pendInv ? ' · ' + pendInv + ' 笔申请待运营确认' : '') + '</span>' +
     (approved ? '<button class="btn btn-sm btn-orange" onclick="modalInvoice(\'' + b.id + '\')">申请</button>' : '') + '</div>' +
@@ -763,8 +763,8 @@ function modalSubmitApproval(id){
       '<div><div class="k">新建时间</div><div class="v">' + b.createdAt + '</div></div>') +
     '<div class="sec-title">分析项目（' + b.items.length + ' 项）· 总金额 ' + money(t.total) + '</div>' +
     itemTableHtml(b.items, false, '') +
-    '<div class="sec-title">认款情况</div>' +
-    '<div class="k" style="font-size:12.5px;color:var(--muted)">已认款 ' + money(t.paid) + ' / ' + money(t.total) + '</div>' +
+    '<div class="sec-title">回款情况</div>' +
+    '<div class="k" style="font-size:12.5px;color:var(--muted)">已回款 ' + money(t.paid) + ' / ' + money(t.total) + '</div>' +
     '<div class="modal-actions"><button class="btn btn-success" onclick="submitApproval(\'' + b.id + '\')">确认提交审批</button><button class="btn" onclick="closeModal()">取消</button></div>' +
     '</div>');
 }
@@ -776,7 +776,7 @@ function submitApproval(id){
   render();
 }
 
-/* ═══════════ 弹窗：创建客户 / 新建合同 / 认款 ═══════════ */
+/* ═══════════ 弹窗：创建客户 / 新建合同 / 回款 ═══════════ */
 function modalNewCustomer(){
   showModal('<div class="modal"><h3>创建客户</h3>' +
     '<form onsubmit="return submitNewCustomer(event)">' +
@@ -835,10 +835,10 @@ function modalPayment(batchId){
   const b = batches.find(x => x.id === batchId);
   const t = batchTotals(b);
   const left = t.total - t.paid;
-  showModal('<div class="modal"><h3>申请认款</h3>' +
-    '<div class="hint" style="margin-bottom:14px">批次「' + esc(b.name) + '」· 总金额 ' + money(t.total) + ' · 已认款 ' + money(t.paid) + ' · 待认款 ' + money(left) + '</div>' +
+  showModal('<div class="modal"><h3>申请回款</h3>' +
+    '<div class="hint" style="margin-bottom:14px">批次「' + esc(b.name) + '」· 总金额 ' + money(t.total) + ' · 已回款 ' + money(t.paid) + ' · 待回款 ' + money(left) + '</div>' +
     '<form onsubmit="return submitPayment(event,\'' + batchId + '\')">' +
-    '<div class="field"><label>认款金额（元）*</label><input id="pm-amount" type="number" min="0.01" step="0.01" required placeholder="例如：100000"></div>' +
+    '<div class="field"><label>回款金额（元）*</label><input id="pm-amount" type="number" min="0.01" step="0.01" required placeholder="例如：100000"></div>' +
     '<div class="field"><label>备注</label><input id="pm-note" placeholder="例如：首付款 / 尾款"></div>' +
     '<div class="modal-actions"><button class="btn btn-success">确认</button><button type="button" class="btn" onclick="backToBatch()">取消</button></div>' +
     '</form></div>');
@@ -847,10 +847,10 @@ function submitPayment(e, batchId){
   e.preventDefault();
   const b = batches.find(x => x.id === batchId);
   const amount = parseFloat($('pm-amount').value);
-  if (!amount || amount <= 0){ toast('⚠️ 请输入认款金额'); return false; }
+  if (!amount || amount <= 0){ toast('⚠️ 请输入回款金额'); return false; }
   const note = $('pm-note').value.trim();
   paymentReqs.unshift({ id:'pr' + Date.now(), time: nowStr(), batchId, amount, note: note || '', status:'待审批', opTime:'', sales: USERS.sales.name });
-  toast('✅ 认款申请已提交，等待运营确认');
+  toast('✅ 回款申请已提交，等待运营确认');
   backToBatch();
   return false;
 }
@@ -880,7 +880,7 @@ function submitInvoice(e, batchId){
   return false;
 }
 
-/* ═══════════ 运营专员：认款管理 / 发票管理 / 产品管理 ═══════════ */
+/* ═══════════ 运营专员：回款管理 / 发票管理 / 产品管理 ═══════════ */
 function reqLookup(r){
   const b = batches.find(x => x.id === r.batchId);
   const ct = b ? contractOfBatch(b) : null;
@@ -902,16 +902,16 @@ function viewPayManage(){
   const pending = paymentReqs.filter(r => r.status === '待审批');
   const history = paymentReqs.filter(r => r.status === '已确认');
   $('main').innerHTML = '<div class="container">' +
-    '<div class="page-head"><div><h2>认款管理</h2><div class="sub">销售提交的认款申请：待办在上，确认后进入下方历史记录</div></div></div>' +
+    '<div class="page-head"><div><h2>回款管理</h2><div class="sub">销售提交的回款申请：待办在上，确认后进入下方历史记录</div></div></div>' +
     '<div class="card">' +
-    '<h3>认款待办（' + pending.length + '）</h3><div class="table-wrap"><table>' +
-    '<thead><tr><th>时间</th><th>老师</th><th>批次名称</th><th>合同名称</th><th>认款额度</th><th>对应销售</th><th>操作</th></tr></thead><tbody>' +
-    (pending.map(r => reqRowHtml(r, true, '<button class="btn btn-sm btn-success" onclick="confirmPaymentReq(\'' + r.id + '\')">确认认款</button>')).join('') || emptyRow(7,'🎉 暂无待确认的认款申请')) +
+    '<h3>回款待办（' + pending.length + '）</h3><div class="table-wrap"><table>' +
+    '<thead><tr><th>时间</th><th>老师</th><th>批次名称</th><th>合同名称</th><th>回款额度</th><th>对应销售</th><th>操作</th></tr></thead><tbody>' +
+    (pending.map(r => reqRowHtml(r, true, '<button class="btn btn-sm btn-success" onclick="confirmPaymentReq(\'' + r.id + '\')">确认回款</button>')).join('') || emptyRow(7,'🎉 暂无待确认的回款申请')) +
     '</tbody></table></div>' +
     '<div class="divide"></div>' +
-    '<h3>认款历史记录（' + history.length + '）</h3><div class="table-wrap"><table>' +
-    '<thead><tr><th>时间</th><th>老师</th><th>批次名称</th><th>合同名称</th><th>认款额度</th><th>对应销售</th></tr></thead><tbody>' +
-    (history.map(r => reqRowHtml(r, false, '')).join('') || emptyRow(6,'暂无认款历史记录')) +
+    '<h3>回款历史记录（' + history.length + '）</h3><div class="table-wrap"><table>' +
+    '<thead><tr><th>时间</th><th>老师</th><th>批次名称</th><th>合同名称</th><th>回款额度</th><th>对应销售</th></tr></thead><tbody>' +
+    (history.map(r => reqRowHtml(r, false, '')).join('') || emptyRow(6,'暂无回款历史记录')) +
     '</tbody></table></div></div></div>';
 }
 function confirmPaymentReq(id){
@@ -920,7 +920,7 @@ function confirmPaymentReq(id){
   r.status = '已确认'; r.opTime = nowStr();
   const b = batches.find(x => x.id === r.batchId);
   if (b){ b.payments = b.payments || []; b.payments.push({ time: nowStr(), amount: r.amount, note: r.note || '' }); }
-  toast('✅ 已确认认款 ' + money(r.amount));
+  toast('✅ 已确认回款 ' + money(r.amount));
   render();
 }
 function viewInvoiceManage(){
